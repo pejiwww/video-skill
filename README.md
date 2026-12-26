@@ -2,6 +2,10 @@
 
 ArcReel 外部创作 Skill。支持首次规格设置、脚本审阅、生成前验收和全自动制作。无需修改 ArcReel 本体。
 
+## 新电脑第一次使用
+
+先打开 [新 Agent 接入 ArcReel 创作说明](新Agent接入ArcReel创作说明.md)，把开头的安装委托发给新 Agent。已有 ArcReel 实例时按第 1 节 C 复用。完成第 6 节的无生成验收后再开始制作。
+
 ## 安装
 
 在视频创作工作区根目录执行，目标目录应为空或不存在。已有同名技能时先核对来源，保留本地修改。
@@ -9,7 +13,10 @@ ArcReel 外部创作 Skill。支持首次规格设置、脚本审阅、生成前
 ```sh
 git clone https://github.com/pejiwww/video-skill.git .agents/skills/arcreel-video
 cp -n .agents/skills/arcreel-video/视频创作默认配置.json ./
+cp -n .agents/skills/arcreel-video/新Agent接入ArcReel创作说明.md ./
 ```
+
+仓库中的手册链接指向同目录的 SKILL.md。复制到工作区后，实际技能入口为 `.agents/skills/arcreel-video/SKILL.md`。已有文件会保留，升级时请对照新版手册合并。
 
 仓库里的 JSON 是空白模板。个人设置只保存到工作区根目录，勿提交凭据或项目数据。
 
