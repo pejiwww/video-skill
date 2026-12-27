@@ -26,9 +26,11 @@
 
 ## 3　先装 Arc 官方技能
 
+**自动配置前先保护凭据。** 先读[第 3.3 节的忽略规则检查](新Agent接入ArcReel创作说明.md#connect)。工作区如在 Git 中，先确认私密文件被仓库规则忽略且未被跟踪。客户端登录、Arc 令牌和供应商密钥分别保管。安装只做接入，不建项目、不提交生成。
+
 打开 Arc 设置 → Agent → 外部接入，查看本实例的安装指引。优先用“自动配置”，把页面给出的不含密钥的安装指令交给刚才的 Agent。若它同时请求连接，按第 5 步操作。安装后检查下表，已齐全就不重复安装。
 
-**无需 Git 或 Node.js 的手动路线**　下载 [官方 v1.1.0 源码 ZIP](https://github.com/ArcReel/ArcReel/archive/refs/tags/v1.1.0.zip)，解压后找到包含 agent_runtime_profile 和 skills 的那一层。把这两个目录完整复制到“视频创作/ArcReel/”下面。保留隐藏目录。这些文件仅供阅读和加载，不用编译，也不覆盖桌面程序。即使选了自动安装，也应确认 Agent 能读取同版 agent_runtime_profile/AGENTS.md。
+**无需 Git 或 Node.js 的手动路线**　下载 [官方 v1.1.0 源码 ZIP](https://github.com/ArcReel/ArcReel/archive/refs/tags/v1.1.0.zip)，解压后找到包含 agent_runtime_profile 和 skills 的那一层。先在“视频创作”下建普通文件夹 ArcReel（已有同版目录时复用），把这两个目录完整复制到“视频创作/ArcReel/”下面。保留隐藏目录。这些文件仅供阅读和加载，不用编译，也不覆盖桌面程序。即使选了自动安装，也应确认 Agent 能读取同版 agent_runtime_profile/AGENTS.md。
 
 在“视频创作”下新建 .agents/skills/，从下面位置复制整个技能文件夹，保留脚本与引用资料。客户端提供技能导入时也可逐项导入。Windows 不方便创建点号目录时可请 Agent 在当前工作区创建。
 
@@ -43,7 +45,7 @@
 
 1. 打开 [video-skill 仓库](https://github.com/pejiwww/video-skill)，点 Code → Download ZIP。若看不到仓库，先登录有访问权限的 GitHub 账号。
 2. 解压，将直接包含 SKILL.md 的文件夹改名为 arcreel-video，放进“视频创作/.agents/skills/”。确认没有多套一层 video-skill-main。
-3. 把其中的 视频创作默认配置.json 和 新Agent接入ArcReel创作说明.md 复制到“视频创作”根目录。已有个人配置时保留原件。新建根目录 AGENTS.md，复制[详细手册第 4.2 节](新Agent接入ArcReel创作说明.md#rules)中的工作区规则。已有规则时只合并缺项。
+3. 核对技能目录含 SKILL.md、MCP项目制作与验收.md、agents/openai.yaml。把其中的 视频创作默认配置.json 和 新Agent接入ArcReel创作说明.md 复制到“视频创作”根目录。已有个人配置时保留原件。新建根目录 AGENTS.md，复制[详细手册第 4.2 节](新Agent接入ArcReel创作说明.md#rules)中的工作区规则。已有规则时只合并缺项。
 4. 若客户端不读 AGENTS.md，在其常驻项目指令中加入下面这段。保存后重载工作区，打开新对话。
 
 > 在这个工作区制作或续做视频前，先读根目录 AGENTS.md 和 .agents/skills/arcreel-video/SKILL.md，按任务读取同版 Arc 官方技能。首次先完成规格配置。正常模式先审故事和全部台词，出视频前打开 Arc 项目等待用户确认。不修改 ArcReel 本体。
@@ -75,6 +77,8 @@
 
 ## 6　配置图片、视频与声音
 
+由用户或管理员在官方页面完成首次服务配置。外部 Agent 检查可用项并引导操作，不修改 Arc 本体、内部技能、服务配置或数据库。
+
 进入 Arc 全局设置 → 供应商与模型。用自己的供应商凭据启用需要的模型，保存并重新打开“默认模型”核对。供应商密钥和第 5 步的 Arc 访问令牌用途不同。
 
 - 图片：选择绘图模型，核对参考图、画幅、可用尺寸和图片编辑能力。
@@ -97,4 +101,4 @@
 
 应能读回个人设置、列出项目，并明确“先审完整脚本和台词才出图，打开 Arc 项目验收后才提交视频”。缺一项就回对应步骤。这个检查只证明配置和连接，不代表供应商已成功出片。
 
-通过后可以说“允许新建一个项目，做一分钟 AI 报销短片，先给我看脚本”。全自动创作须明确委托。更多部署、故障处理和迁移见[完整参考手册](新Agent接入ArcReel创作说明.md)。
+通过后打开 [MCP 项目制作与验收](MCP项目制作与验收.md)，按第 0 至 6 节完成真实项目。可以说“允许新建一个项目，做一分钟 AI 报销短片，先给我看脚本”。全自动创作须明确委托。更多部署、故障处理和迁移见[完整参考手册](新Agent接入ArcReel创作说明.md)。
