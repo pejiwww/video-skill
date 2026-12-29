@@ -119,6 +119,39 @@ class Delivery(unittest.TestCase):
         with patch.object(sys, "argv", ["deliver.py", *map(str, args)]):
             return d.main()
 
+    def test_local_key(self):
+        with patch.dict(os.environ, MULTISEND_API_KEY=""), patch.object(d, "credential_store") as backend, \
+                patch.object(sys.stdin, "isatty", return_value=True), patch.object(d.getpass, "getpass") as prompt:
+            store = backend.return_value
+            store.get_password.return_value = None
+            with self.assertRaisesRegex(ValueError, "setup-key"):
+                self.cli("check-key")
+            prompt.return_value = "task-test"
+            with patch.object(d, "api", return_value={"task_ids": ["unexpected"]}), self.assertRaises(ValueError):
+                self.cli("setup-key")
+            store.set_password.assert_not_called()
+            prompt.reset_mock()
+            store.get_password.return_value = "task-test"
+            self.assertEqual(self.cli("setup-key"), {"verified": True, "source": "system"})
+            store.set_password.assert_called_once_with(d.SERVICE, d.ACCOUNT, "task-test")
+            self.assertEqual(self.cli("check-key")["source"], "system")
+            self.assertTrue(self.cli("status", "test")["visible"])
+            prompt.assert_called_once()
+            self.assertFalse(self.tasks or self.objects)
+
+    def test_windows_store_selection(self):
+        from unittest.mock import Mock
+        module = Mock()
+        with patch.object(sys, "platform", "win32"), patch.dict(sys.modules, {"keyring.backends.Windows": module}):
+            self.assertIs(d.credential_store(), module.WinVaultKeyring.return_value)
+
+    def test_environment_override(self):
+        with patch.object(d, "credential_store") as backend:
+            self.assertEqual(self.cli("check-key")["source"], "environment")
+            with self.assertRaises(ValueError):
+                self.cli("setup-key")
+            backend.assert_not_called()
+
     def test_modes_and_repeat(self):
         review = self.cli("prepare", *self.params)["review"]
         self.assertEqual(review, self.cli("prepare", *self.params)["review"])

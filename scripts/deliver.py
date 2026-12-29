@@ -1,6 +1,7 @@
 """ArcReel final cut -> private review copy -> COS -> one MultiSend task."""
 import argparse
 import base64
+import getpass
 import hashlib
 import json
 import os
@@ -14,6 +15,7 @@ from urllib.error import HTTPError
 from urllib.parse import quote, urlencode, urlsplit
 from urllib.request import Request, HTTPRedirectHandler, build_opener, ProxyHandler
 import uuid
+import warnings
 
 ROOT = Path.home() / ".arcreel-delivery"
 TASKS = "https://multi-send.s6cy.com/api/v1"
@@ -29,6 +31,48 @@ def env(key):
     value = os.getenv(key, "").strip()
     check(value, "缺少 " + key)
     return value
+
+
+SERVICE = "com.s6cy.arcreel-video.multisend"
+ACCOUNT = "MULTISEND_API_KEY"
+
+
+def credential_store():
+    try:
+        if sys.platform == "darwin":
+            from keyring.backends.macOS import Keyring
+            return Keyring()
+        if sys.platform == "win32":
+            from keyring.backends.Windows import WinVaultKeyring
+            return WinVaultKeyring()
+    except ImportError:
+        raise ValueError('请在当前 Python 环境安装 keyring，见发布服务器接入说明') from None
+    raise ValueError("此系统请通过 MULTISEND_API_KEY 提供发布 Key")
+
+
+def task_key():
+    key = os.getenv(ACCOUNT, "").strip() or credential_store().get_password(SERVICE, ACCOUNT)
+    check(key, "未配置发布 Key，请先运行 deliver.py setup-key")
+    return key
+
+
+def configure_key(save):
+    if save:
+        check(not os.getenv(ACCOUNT, "").strip(), "当前环境变量优先，请先取消 MULTISEND_API_KEY 再保存")
+        store = credential_store()
+        check(sys.stdin.isatty(), "请在客户本机交互终端运行 setup-key")
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", getpass.GetPassWarning)
+            key = getpass.getpass("输入发布 API Key（不显示）: ").strip()
+        check(key and key.isascii() and key.isprintable() and " " not in key, "发布 Key 格式无效")
+    else:
+        key = task_key()
+    result = api(TASKS + "/client/tasks/visible", key, encode({"task_ids": []}))
+    check(result.get("task_ids") == [], "任务站验证失败")
+    if save:
+        store.set_password(SERVICE, ACCOUNT, key)
+        check(store.get_password(SERVICE, ACCOUNT) == key, "系统凭据保存后回读失败")
+    return {"verified": True, "source": "environment" if os.getenv(ACCOUNT, "").strip() else "system"}
 
 
 def encode(data):
@@ -228,7 +272,7 @@ def upload(folder, signed, files):
 
 
 def visible(task_id):
-    result = api(TASKS + "/client/tasks/visible", env("MULTISEND_API_KEY"), encode({"task_ids": [task_id]}))
+    result = api(TASKS + "/client/tasks/visible", task_key(), encode({"task_ids": [task_id]}))
     return dict(task_id=task_id, visible=task_id in result["task_ids"], platform_result="unverified")
 
 
@@ -247,7 +291,7 @@ def submit(args):
           and all(isinstance(copy[k], str) and len(copy[k]) <= limit for k, limit in
                   (("title", 240), ("description", 10000), ("tags", 10000)))
           and copy["title"].strip(), "请检查文案字段、长度和声明")
-    token = env("MULTISEND_API_KEY")
+    token = task_key()
     files = manifest["files"]
     # Same movie and action share a durable submission guard, even after changing covers.
     job = ROOT / (files["final.mp4"]["sha256"] + "-" + args.action)
@@ -304,7 +348,11 @@ def main():
         p.add_argument("review")
         p.add_argument("copy", type=Path)
     commands.add_parser("status").add_argument("task_id")
+    commands.add_parser("setup-key", help="验证并保存或更换系统凭据")
+    commands.add_parser("check-key", help="验证发布 Key，不上传不建单")
     a = parser.parse_args()
+    if a.action in ("setup-key", "check-key"):
+        return configure_key(a.action == "setup-key")
     if a.action == "status":
         return visible(a.task_id)
     if a.action == "inspect":

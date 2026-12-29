@@ -14,7 +14,7 @@ ArcReel 外部创作 Skill。支持首次规格设置、脚本审阅、生成前
 
 ## 将定稿交给自动发布助手
 
-发布端按[接入说明](发布服务器接入.md)配置领取账号和平台。制作端只需通过安全存储向进程提供 `MULTISEND_API_KEY`，不保存到项目文件。服务器需先支持 `POST /api/v1/uploads/presign`。
+发布端按[接入说明](发布服务器接入.md)配置领取账号和平台。制作端首次按接入说明安装 keyring，运行 `setup-key`，验证后存入 macOS 钥匙串或 Windows 凭据管理器。后续自动读取，可用 `check-key` 验证。服务器需先支持 `POST /api/v1/uploads/presign`。
 
 Agent 从 Arc 取回验收版本，用临时签名直传 COS，回读固定 CDN 地址校验后提交任务。仅制作或仅准备本地草稿不上传。明确授权后可选平台草稿（draft）或公开发布（publish）。任务一经受理即可领取，实际平台结果以回执为准。
 
