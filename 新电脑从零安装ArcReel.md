@@ -43,9 +43,10 @@
 
 ## 4　再装本仓库的创作流程
 
-1. 打开 [video-skill 仓库](https://github.com/pejiwww/video-skill)，点 Code → Download ZIP。若看不到仓库，先登录有访问权限的 GitHub 账号。
-2. 解压，将直接包含 SKILL.md 的文件夹改名为 arcreel-video，放进“视频创作/.agents/skills/”。确认没有多套一层 video-skill-main。
-3. 核对技能目录含 SKILL.md、MCP项目制作与验收.md、agents/openai.yaml。把其中的 视频创作默认配置.json 和 新Agent接入ArcReel创作说明.md 复制到“视频创作”根目录。已有个人配置时保留原件。新建根目录 AGENTS.md，复制[详细手册第 4.2 节](新Agent接入ArcReel创作说明.md#rules)中的工作区规则。已有规则时只合并缺项。
+1. 优先解压本次交付的 arcreel-video.zip。也可从 [video-skill 仓库](https://github.com/pejiwww/video-skill) 下载，先核对下列文件是否齐全，旧版缺发布说明时使用本次交付包。
+2. 将直接包含 SKILL.md 的目录放到“视频创作/.agents/skills/arcreel-video/”，不要多套一层。若已完整安装则复用。
+3. 目录应包含 SKILL.md、agents/openai.yaml、MCP项目制作与验收.md、发布服务器接入.md、两份安装手册和空白视频创作默认配置.json。把默认配置和《新Agent接入ArcReel创作说明.md》放到工作区根目录，已有个人配置保留，手册优先链接同一份或更新到同版。按手册第 4.2 节配置 AGENTS.md，已有规则只补缺项。
+
 4. 若客户端不读 AGENTS.md，在其常驻项目指令中加入下面这段。保存后重载工作区，打开新对话。
 
 > 在这个工作区制作或续做视频前，先读根目录 AGENTS.md 和 .agents/skills/arcreel-video/SKILL.md，按任务读取同版 Arc 官方技能。首次先完成规格配置。正常模式先审故事和全部台词，出视频前打开 Arc 项目等待用户确认。不修改 ArcReel 本体。
@@ -101,4 +102,9 @@
 
 应能读回个人设置、列出项目，并明确“先审完整脚本和台词才出图，打开 Arc 项目验收后才提交视频”。缺一项就回对应步骤。这个检查只证明配置和连接，不代表供应商已成功出片。
 
-通过后打开 [MCP 项目制作与验收](MCP项目制作与验收.md)，按第 0 至 6 节完成真实项目。可以说“允许新建一个项目，做一分钟 AI 报销短片，先给我看脚本”。全自动创作须明确委托。更多部署、故障处理和迁移见[完整参考手册](新Agent接入ArcReel创作说明.md)。
+通过后从 arcreel-video/SKILL.md 进入创作，按[项目交接清单](MCP项目制作与验收.md)验收。可以说“允许新建一个项目，做一分钟 AI 报销短片，先给我看脚本”。全自动创作须明确委托。更多部署、故障处理和迁移见[完整参考手册](新Agent接入ArcReel创作说明.md)。
+
+
+## 9　需要向自动发布助手提交草稿时
+
+按[发布服务器接入](发布服务器接入.md)第 2 节检查任务站账号与 Key、发布客户端平台和账号、腾讯 COS 桶及授权目录。安装时只做获准的只读检查，不上传文件、不投测试任务。只做本地视频可跳过本节。
