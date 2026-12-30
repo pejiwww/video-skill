@@ -4,7 +4,15 @@ ArcReel 外部创作 Skill。支持首次规格设置、脚本审阅、生成前
 
 ## [第一次使用，从下载安装 ArcReel 开始](新电脑从零安装ArcReel.md)
 
-新电脑请先打开上面的教程。包含 Mac 和 Windows 桌面版下载与安装、选择 Agent、安装官方六项技能和外部创作 Skill、接通 MCP、配置模型与音色、首次保存偏好及无生成验收。提供不依赖 Git 和 Node.js 的手动安装路线。
+**[下载新电脑完整包](https://github.com/pejiwww/video-skill/raw/refs/heads/main/ArcReel-新电脑从零安装.zip)** · [仅下载外部 Skill](https://github.com/pejiwww/video-skill/raw/refs/heads/main/arcreel-video.zip)
+
+将完整包解压一次，用 Agent 打开含 `开始使用.md` 和 `AGENTS.md` 的目录，发送下面这段话。
+
+> 请按照开始使用.md 引导我完成创作和发布配置，复用已有环境，最后报告未验项。不要生成、上传或建单。
+
+完整包提供技能与指引。ArcReel、Ego Lite 和发布助手等应用另装，发布助手安装包由交付方提供。详见[发布环境安装](发布环境安装.md)。
+
+新电脑也可直接阅读上面的教程。包含 Mac 和 Windows 桌面版下载与安装、选择 Agent、安装官方六项技能和外部创作 Skill、接通 MCP、配置模型与音色、首次保存偏好及无生成验收。提供不依赖 Git 和 Node.js 的手动安装路线。
 
 已有实例、Docker 部署、换机与故障处理请查[详细参考手册](新Agent接入ArcReel创作说明.md)。
 

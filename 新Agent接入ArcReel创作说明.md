@@ -193,7 +193,7 @@ npx skills add ArcReel/skills
 
 - **只有本文**　下载 [v1.1.0 官方源码 ZIP](https://github.com/ArcReel/ArcReel/archive/refs/tags/v1.1.0.zip)，解压后从版本目录取出 `agent_runtime_profile/` 和 `skills/` 两个完整目录，放进工作区的 `ArcReel/` 下。保留隐藏的 `.agents/`。桌面版只需读取这些文件，无需编译源码。
 - **已用 Docker 或源码路线**　上一步的 `ArcReel-server/` 已有这两个目录。可直接使用，下面模板中的 `ArcReel/` 改为 `ArcReel-server/`。
-- **有配套资料包**　解压 `ArcReel-新电脑从零安装.zip`，打开包含本文件和 `AGENTS.md` 的根目录。包内 `ArcReel/` 是指引快照，程序仍按第 1 节安装。无需再下载指引。若使用其他版本，按实际安装版本更新这些原件。
+- **有配套资料包**　解压 `ArcReel-新电脑从零安装.zip`，打开包含本文件和 `AGENTS.md` 的根目录。直接读根目录“开始使用.md”和 .agents/skills/arcreel-video/新电脑从零安装ArcReel.md 第 0 节，完整配置继续到第 9 节。包内 `ArcReel/` 是指引快照，程序仍按第 1 节安装。无需再下载指引。若使用其他版本，按实际安装版本更新这些原件。
 
 应能打开以下文件。先读创作指引，再按任务读相应技能及其引用的资料。
 

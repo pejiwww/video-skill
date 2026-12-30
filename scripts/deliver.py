@@ -185,20 +185,21 @@ def prepare(arc, args):
         check("video" in kinds and "mp4" in data["format"]["format_name"]
               and duration > 0 and abs(duration - cut["duration"]) <= 0.5, "视频格式或时长异常")
         check("audio" in kinds or (args.silent and args.narration == "without_narration"), "缺少音轨")
+        cover = None
         if args.cover:
             codec = probe(args.cover)["streams"][0]["codec_name"]
             check(codec in ("png", "mjpeg"), "封面须为 PNG 或 JPEG")
             cover = temp / ("cover.png" if codec == "png" else "cover.jpg")
             shutil.copyfile(args.cover, cover)
             check(cover.read_bytes().startswith(b"\x89PNG\r\n\x1a\n" if codec == "png" else b"\xff\xd8\xff"), "封面格式无效")
-        else:
+        elif args.second is not None:
             cover = temp / "cover.jpg"
-            second = args.second if args.second is not None else duration / 2
+            second = args.second
             check(0 <= second < duration, "封面时间超出成片")
             subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-ss", str(second), "-i", str(video),
                             "-frames:v", "1", "-q:v", "2", str(cover)], check=True)
-        check(cover.stat().st_size > 0 and arc.current() == cut, "取件过程中发生变化")
-        manifest = dict(cut=cut, media=data, files={p.name: info(p) for p in (video, cover)})
+        check((cover is None or cover.stat().st_size > 0) and arc.current() == cut, "取件过程中发生变化")
+        manifest = dict(cut=cut, media=data, files={p.name: info(p) for p in (video, cover) if p})
         identifier = hashlib.sha256(encode(manifest)).hexdigest()
         folder = ROOT / identifier
         if not folder.exists():
@@ -301,9 +302,11 @@ def submit(args):
     if marker.exists():
         return visible(read(task)["task_id"])
     signed = presign(token, args.review, folder, files)
-    cover = next(name for name in files if name in ("cover.jpg", "cover.png"))
+    cover = next((name for name in files if name in ("cover.jpg", "cover.png")), None)
     payload = dict(content_type="video", end_mode=args.action, video_url=signed["final.mp4"]["url"],
-                   cover_image_url=signed[cover]["url"], image_urls=[], **copy)
+                   image_urls=[], **copy)
+    if cover:
+        payload["cover_image_url"] = signed[cover]["url"]
     if not task.exists():
         with task.open("xb") as f:
             f.write(encode(dict(task_id="arc_" + uuid.uuid4().hex, **payload)))
@@ -323,7 +326,7 @@ def submit(args):
     (job / "receipt.json").write_bytes(encode(receipt))
     check(receipt.get("task_id") == task_id and receipt.get("status") == "pending", "回执待核")
     return dict(task_id=task_id, status="pending", platform_result="unverified",
-                video_url=payload["video_url"], cover_image_url=payload["cover_image_url"])
+                video_url=payload["video_url"], cover_image_url=payload.get("cover_image_url"))
 
 
 def main():

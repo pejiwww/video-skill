@@ -152,9 +152,15 @@ class Delivery(unittest.TestCase):
                 self.cli("setup-key")
             backend.assert_not_called()
 
-    def test_modes_and_repeat(self):
+    def test_default_platform_cover(self):
         review = self.cli("prepare", *self.params)["review"]
-        self.assertEqual(review, self.cli("prepare", *self.params)["review"])
+        self.cli("draft", review, self.copy)
+        self.assertNotIn("cover_image_url", self.tasks[-1])
+        self.assertEqual(list(self.objects.values()), [self.movie])
+
+    def test_modes_and_repeat(self):
+        review = self.cli("prepare", *self.params, "--second", "0")["review"]
+        self.assertEqual(review, self.cli("prepare", *self.params, "--second", "0")["review"])
         for mode in ("draft", "publish"):
             receipt = self.cli(mode, review, self.copy)
             self.assertEqual(receipt["status"], "pending")
@@ -176,7 +182,7 @@ class Delivery(unittest.TestCase):
             self.cli("prepare", *self.params[:-1], "5")
 
     def test_bad_readback_and_edit(self):
-        review = self.cli("prepare", *self.params)["review"]
+        review = self.cli("prepare", *self.params, "--second", "0")["review"]
         self.corrupt = True
         with self.assertRaisesRegex(ValueError, "COS"):
             self.cli("draft", review, self.copy)
