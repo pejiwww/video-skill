@@ -152,6 +152,20 @@ class Delivery(unittest.TestCase):
                 self.cli("setup-key")
             backend.assert_not_called()
 
+    def test_agent_cut_without_arc(self):
+        path = self.copy.with_name("sample.mp4")
+        with patch.object(d, "Arc", side_effect=AssertionError("unexpected Arc call")):
+            review = self.cli("prepare-local", path, "--second", "0")["review"]
+            self.assertFalse(self.objects or self.tasks)
+            path.write_bytes(self.movie + b"changed")
+            with self.assertRaisesRegex(ValueError, "定稿已变化"):
+                self.cli("draft", review, self.copy)
+            self.assertFalse(self.objects or self.tasks)
+            path.write_bytes(self.movie)
+            self.assertEqual(self.cli("draft", review, self.copy)["status"], "pending")
+            self.assertTrue(self.cli("draft", review, self.copy)["visible"])
+            self.assertEqual(len(self.tasks), 1)
+
     def test_default_platform_cover(self):
         review = self.cli("prepare", *self.params)["review"]
         self.cli("draft", review, self.copy)

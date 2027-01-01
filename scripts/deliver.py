@@ -1,4 +1,4 @@
-"""ArcReel final cut -> private review copy -> COS -> one MultiSend task."""
+"""Agent MP4 or existing Arc final cut -> private review copy -> COS -> one MultiSend task."""
 import argparse
 import base64
 import getpass
@@ -103,7 +103,7 @@ class NoRedirect(HTTPRedirectHandler):
 
 
 def request(url, token=None, body=None):
-    headers = {}
+    headers = {"User-Agent":"ArcReel-Video/1.0"}
     if token:
         headers["Authorization"] = "Bearer " + token
     if body is not None:
@@ -172,13 +172,25 @@ def probe(path):
         "-of", "json", str(path)], stderr=subprocess.DEVNULL))
 
 
-def prepare(arc, args):
-    cut = arc.current()
+class LocalCut:
+    def __init__(self, path):
+        self.path = Path(path).absolute()
+
+    def current(self):
+        return dict(source="local", path=str(self.path), digest=info(self.path),
+                    duration=float(probe(self.path)["format"]["duration"]))
+
+    def download(self, path):
+        shutil.copyfile(self.path, path)
+
+
+def prepare(source, args):
+    cut = source.current()
     ROOT.mkdir(mode=0o700, parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=ROOT) as tmp:
         temp = Path(tmp)
         video = temp / "final.mp4"
-        arc.download(video)
+        source.download(video)
         data = probe(video)
         kinds = {s["codec_type"] for s in data["streams"]}
         duration = float(data["format"]["duration"])
@@ -198,8 +210,10 @@ def prepare(arc, args):
             check(0 <= second < duration, "封面时间超出成片")
             subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-ss", str(second), "-i", str(video),
                             "-frames:v", "1", "-q:v", "2", str(cover)], check=True)
-        check((cover is None or cover.stat().st_size > 0) and arc.current() == cut, "取件过程中发生变化")
+        check((cover is None or cover.stat().st_size > 0) and source.current() == cut, "取件过程中发生变化")
         manifest = dict(cut=cut, media=data, files={p.name: info(p) for p in (video, cover) if p})
+        if cut.get("source") == "local":
+            check(manifest["files"]["final.mp4"] == cut["digest"], "定稿复制时发生变化")
         identifier = hashlib.sha256(encode(manifest)).hexdigest()
         folder = ROOT / identifier
         if not folder.exists():
@@ -283,8 +297,9 @@ def submit(args):
     manifest = read(folder / "review.json")
     check(hashlib.sha256(encode(manifest)).hexdigest() == args.review, "取件记录已改变")
     cut = manifest["cut"]
-    arc = Arc(argparse.Namespace(**cut, timeline=cut["timeline_id"]))
-    check(arc.current() == cut, "定稿已变化")
+    source = (LocalCut(cut["path"]) if cut.get("source") == "local" else
+              Arc(argparse.Namespace(**cut, timeline=cut["timeline_id"])))
+    check(source.current() == cut, "定稿已变化")
     verify(folder, manifest)
     copy = read(args.copy)
     check(set(copy) == {"title", "description", "tags", "ai_generated", "commercial_content"}
@@ -316,7 +331,7 @@ def submit(args):
     check(saved == payload, "同一成片已有不同任务记录，请先核查 " + task_id)
     upload(folder, signed, files)
     verify(folder, manifest)
-    check(arc.current() == cut, "上传期间定稿已变化，不建单")
+    check(source.current() == cut, "上传期间定稿已变化，不建单")
     with marker.open("xb") as f:
         f.write(encode(dict(review=args.review, task_id=task_id, sha256=hashlib.sha256(raw).hexdigest())))
         f.flush()
@@ -332,6 +347,16 @@ def submit(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="action", required=True)
+    def cover_options(p):
+        g = p.add_mutually_exclusive_group()
+        g.add_argument("--cover", type=Path)
+        g.add_argument("--second", type=float)
+        p.add_argument("--silent", action="store_true")
+
+    local = commands.add_parser("prepare-local", help="核验 Agent 本地定稿，不上传")
+    local.add_argument("file", type=Path)
+    local.set_defaults(narration="without_narration")
+    cover_options(local)
     for action in ("inspect", "prepare"):
         p = commands.add_parser(action)
         p.add_argument("project")
@@ -342,10 +367,7 @@ def main():
         p.add_argument("subtitles", choices=["burned_subtitles", "no_subtitles"])
         if action == "prepare":
             p.add_argument("version", type=int)
-            g = p.add_mutually_exclusive_group()
-            g.add_argument("--cover", type=Path)
-            g.add_argument("--second", type=float)
-            p.add_argument("--silent", action="store_true")
+            cover_options(p)
     for action in ("draft", "publish"):
         p = commands.add_parser(action)
         p.add_argument("review")
@@ -358,6 +380,8 @@ def main():
         return configure_key(a.action == "setup-key")
     if a.action == "status":
         return visible(a.task_id)
+    if a.action == "prepare-local":
+        return prepare(LocalCut(a.file), a)
     if a.action == "inspect":
         return Arc(a).inspect()
     if a.action == "prepare":

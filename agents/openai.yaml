@@ -1,4 +1,4 @@
 interface:
-  display_name: "ArcReel 视频创作"
-  short_description: "引导新机安装、创作偏好和发布环境配置，按约定审核并交付可编辑项目、成片、平台草稿或公开发布任务"
-  default_prompt: "用 $arcreel-video 按正常流程制作一条短片，先核对已有偏好并提交故事和台词供我审阅。"
+  display_name: "视频需求与交付统筹"
+  short_description: "确认故事梗概、生成要求和下一步，交由 Zenstory 创作与制作"
+  default_prompt: "用 $arcreel-video 和我确认故事梗概、生成要求及本次做到哪里，再委托独立执行的 Agent 从 Zenstory 原版 short-drama 进入，按本次返回的版本交付。"
